@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>4·7·8 Breathing — 10 Minute Anxiety Relief</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Jost:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080e1a;
+    --surface: #0d1525;
+    --border: rgba(120,160,255,0.12);
+    --border-mid: rgba(120,160,255,0.22);
+    --text: #dce8ff;
+    --text-muted: #6a7fa8;
+    --radius: 8px;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    color: var(--text);
+  }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 2rem 4rem;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .title-block { text-align: center; margin-bottom: 2.5rem; }
+  .title-block h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 300; letter-spacing: 0.08em;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .title-block p {
+    font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+
+  .circle-area {
+    position: relative; width: 260px; height: 260px;
+    margin: 0 auto 2rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  #glowCanvas {
+    position: absolute; top: -40px; left: -40px;
+    width: 340px; height: 340px;
+    pointer-events: none;
+  }
+
+  .ring-svg {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .inner-circle {
+    width: 196px; height: 196px; border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    transition: transform 0.8s cubic-bezier(0.4,0,0.2,1), background 1.2s ease, border-color 1.2s ease;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+  }
+
+  .phase-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300; letter-spacing: 0.06em;
+    transition: color 1s ease; color: var(--text);
+  }
+  .count-label {
+    font-size: 52px; font-weight: 400; line-height: 1; margin: 4px 0;
+    transition: color 1s ease; color: var(--text);
+  }
+  .phase-sub {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    transition: color 1s ease; color: var(--text-muted);
+  }
+
+  .stats-row { display: flex; gap: 32px; margin-bottom: 1.8rem; }
+  .stat { text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 400; color: var(--text); }
+  .stat-lbl { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+
+  .phase-track { display: flex; gap: 8px; margin-bottom: 2.2rem; }
+  .phase-pill {
+    padding: 6px 16px; border-radius: 999px;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    border: 1px solid var(--border); transition: all 0.6s ease;
+    color: var(--text-muted); background: var(--surface);
+  }
+  .phase-pill.active-inhale  { background: #0e2240; color: #85B7EB; border-color: #378ADD; }
+  .phase-pill.active-hold    { background: #251500; color: #FAC775; border-color: #EF9F27; }
+  .phase-pill.active-exhale  { background: #041f15; color: #5DCAA5; border-color: #1D9E75; }
+
+  .btn-row { display: flex; gap: 12px; margin-bottom: 1.8rem; }
+  button {
+    padding: 10px 32px;
+    font-family: 'Jost', sans-serif; font-size: 13px;
+    font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase;
+    background: transparent; border: 1px solid var(--border-mid);
+    border-radius: var(--radius); color: var(--text);
+    cursor: pointer; transition: background 0.2s, opacity 0.2s;
+  }
+  button:hover { background: rgba(120,160,255,0.07); }
+  button:active { transform: scale(0.98); }
+  button.primary { background: #1a3a6e; color: #dce8ff; border-color: #2a5aae; }
+  button.primary:hover { background: #1f4480; }
+
+  .progress-bar-wrap { width: 300px; margin-bottom: 0.6rem; }
+  .progress-bar-bg { height: 4px; background: rgba(120,160,255,0.1); border-radius: 99px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #378ADD, #EF9F27, #1D9E75);
+    transition: width 0.5s linear;
+  }
+  .progress-time {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.1em; margin-top: 6px;
+  }
+
+  .wave-bar {
+    display: flex; gap: 3px; align-items: flex-end;
+    height: 32px; margin-bottom: 1.8rem;
+  }
+  .wave-bar span {
+    width: 4px; border-radius: 99px;
+    transition: height 0.3s ease, background 1s ease;
+    background: rgba(120,160,255,0.15);
+  }
+
+  .done-msg { text-align: center; padding: 2rem; display: none; }
+  .done-msg h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; margin-bottom: 10px; color: var(--text);
+  }
+  .done-msg p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="title-block">
+    <h1>4 · 7 · 8 Breathing</h1>
+    <p>10 minute anxiety relief</p>
+  </div>
+
+  <div class="circle-area">
+    <canvas id="glowCanvas" width="340" height="340"></canvas>
+    <svg class="ring-svg" viewBox="0 0 260 260">
+      <defs>
+        <linearGradient id="ringGradInhale" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#85B7EB"/>
+          <stop offset="100%" stop-color="#042C53"/>
+        </linearGradient>
+        <linearGradient id="ringGradHold" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#FAC775"/>
+          <stop offset="100%" stop-color="#633806"/>
+        </linearGradient>
+        <linearGradient id="ringGradExhale" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5DCAA5"/>
+          <stop offset="100%" stop-color="#04342C"/>
+        </linearGradient>
+      </defs>
+      <circle fill="none" stroke="rgba(120,160,255,0.12)" stroke-width="4" cx="130" cy="130" r="118"/>
+      <circle id="ringProgress" fill="none" stroke="url(#ringGradInhale)"
+        stroke-width="5" stroke-linecap="round"
+        cx="130" cy="130" r="118"
+        stroke-dasharray="741.42"
+        stroke-dashoffset="741.42"/>
+    </svg>
+    <div class="inner-circle" id="innerCircle">
+      <div class="phase-label" id="phaseLabel">Ready</div>
+      <div class="count-label" id="countLabel">—</div>
+      <div class="phase-sub" id="phaseSub">press start</div>
+    </div>
+  </div>
+
+  <div class="wave-bar" id="waveBar"></div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-val" id="cycleCount">0</div>
+      <div class="stat-lbl">Cycles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">~14</div>
+      <div class="stat-lbl">Total</div>
+    </div>
+  </div>
+
+  <div class="phase-track">
+    <div class="phase-pill" id="pillInhale">Inhale 4</div>
+    <div class="phase-pill" id="pillHold">Hold 7</div>
+    <div class="phase-pill" id="pillExhale">Exhale 8</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="primary" id="startBtn" onclick="startSession()">Begin</button>
+    <button id="pauseBtn" onclick="togglePause()" style="display:none">Pause</button>
+    <button id="resetBtn" onclick="resetSession()" style="display:none">Reset</button>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-time">
+      <span id="elapsed">0:00</span>
+      <span>10:00</span>
+    </div>
+  </div>
+
+  <div class="done-msg" id="doneMsg">
+    <h2>Well done</h2>
+    <p>You completed your 10-minute session.<br>Carry this stillness with you.</p>
+  </div>
+
+</div>
+
+<script>
+const TOTAL = 600;
+const CIRCUMFERENCE = 2 * Math.PI * 118;
+
+const PHASES = [
+  { name:'Inhale', sub:'breathe in',  dur:4, pill:'pillInhale', pillCls:'active-inhale', ringGrad:'url(#ringGradInhale)', glowA:'#2a6acd', bgA:'#0a1828', borderColor:'#1a4a8a', textColor:'#85B7EB', subColor:'#4a8acc', scale:1.1  },
+  { name:'Hold',   sub:'hold gently', dur:7, pill:'pillHold',   pillCls:'active-hold',   ringGrad:'url(#ringGradHold)',   glowA:'#d4840a', bgA:'#1a1005', borderColor:'#5a3a0a', textColor:'#FAC775', subColor:'#cc8a20', scale:1.02 },
+  { name:'Exhale', sub:'breathe out', dur:8, pill:'pillExhale', pillCls:'active-exhale', ringGrad:'url(#ringGradExhale)', glowA:'#0f8a60', bgA:'#041810', borderColor:'#0a4a2e', textColor:'#5DCAA5', subColor:'#1a9e70', scale:0.92 }
+];
+
+const WAVE_BARS = 18;
+const waveBar = document.getElementById('waveBar');
+for (let i = 0; i < WAVE_BARS; i++) {
+  const s = document.createElement('span');
+  s.style.height = '6px';
+  waveBar.appendChild(s);
+}
+
+let running = false, paused = false;
+let sessionStart = null, pausedAt = null, totalPaused = 0;
+let rafId = null, glowAnimId = null;
+let glowAlpha = 0, glowTarget = 0, currentGlowColor = '#2a6acd';
+let lastPhaseIdx = -1;
+
+const glowCanvas = document.getElementById('glowCanvas');
+const glowCtx = glowCanvas.getContext('2d');
+
+function hexAlpha(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function drawGlow(color, alpha) {
+  glowCtx.clearRect(0,0,340,340);
+  if (alpha <= 0.01) return;
+  const cx=170, cy=170, r=155;
+  const grad = glowCtx.createRadialGradient(cx,cy,45,cx,cy,r);
+  grad.addColorStop(0, hexAlpha(color, alpha*0.55));
+  grad.addColorStop(0.5, hexAlpha(color, alpha*0.22));
+  grad.addColorStop(1, hexAlpha(color, 0));
+  glowCtx.beginPath(); glowCtx.arc(cx,cy,r,0,Math.PI*2);
+  glowCtx.fillStyle = grad; glowCtx.fill();
+}
+
+function animateGlow() {
+  glowAlpha += (glowTarget - glowAlpha) * 0.06;
+  drawGlow(currentGlowColor, glowAlpha);
+  glowAnimId = requestAnimationFrame(animateGlow);
+}
+
+function getPhaseAtTime(t) {
+  const pos = t % 19;
+  if (pos < 4)  return { idx:0, frac: pos/4 };
+  if (pos < 11) return { idx:1, frac: (pos-4)/7 };
+  return { idx:2, frac: (pos-11)/8 };
+}
+
+function updateRing(frac, grad) {
+  const el = document.getElementById('ringProgress');
+  el.setAttribute('stroke', grad);
+  el.style.strokeDashoffset = CIRCUMFERENCE * (1 - frac);
+}
+
+function setPills(activeIdx) {
+  PHASES.forEach((p,i) => {
+    document.getElementById(p.pill).className = 'phase-pill' + (i===activeIdx ? ' '+p.pillCls : '');
+  });
+}
+
+function animateWave(p, phaseFrac) {
+  const bars = waveBar.children;
+  for (let i=0; i<WAVE_BARS; i++) {
+    const t = i/(WAVE_BARS-1);
+    let h;
+    if (p.name==='Hold')        h = 8 + 6*Math.sin(t*Math.PI*3 + Date.now()*0.001);
+    else if (p.name==='Exhale') h = 4 + 20*(1-phaseFrac)*Math.sin(t*Math.PI);
+    else                        h = 4 + 20*phaseFrac*Math.sin(t*Math.PI);
+    bars[i].style.height = Math.max(4,h)+'px';
+    bars[i].style.background = p.textColor;
+  }
+}
+
+function renderFrame(now) {
+  if (!running || paused) return;
+  const rawElapsed = (now - sessionStart - totalPaused) / 1000;
+  if (rawElapsed >= TOTAL) { finishSession(); return; }
+
+  const { idx, frac } = getPhaseAtTime(rawElapsed);
+  const p = PHASES[idx];
+
+  updateRing(frac, p.ringGrad);
+
+  const remaining = Math.ceil(p.dur - frac * p.dur);
+  document.getElementById('countLabel').textContent = remaining === 0 ? 1 : remaining;
+
+  if (idx !== lastPhaseIdx) {
+    lastPhaseIdx = idx;
+    const ic = document.getElementById('innerCircle');
+    ic.style.transform = 'scale('+p.scale+')';
+    ic.style.background = p.bgA;
+    ic.style.borderColor = p.borderColor;
+    document.getElementById('phaseLabel').textContent = p.name;
+    document.getElementById('phaseLabel').style.color = p.textColor;
+    document.getElementById('countLabel').style.color = p.textColor;
+    document.getElementById('phaseSub').textContent = p.sub;
+    document.getElementById('phaseSub').style.color = p.subColor;
+    setPills(idx);
+    currentGlowColor = p.glowA;
+    glowTarget = 1;
+  }
+
+  const secs = Math.floor(rawElapsed);
+  document.getElementById('cycleCount').textContent = Math.floor(rawElapsed/19);
+  document.getElementById('elapsed').textContent = Math.floor(secs/60)+':'+(String(secs%60).padStart(2,'0'));
+  document.getElementById('progressFill').style.width = (rawElapsed/TOTAL*100).toFixed(2)+'%';
+  animateWave(p, frac);
+
+  rafId = requestAnimationFrame(renderFrame);
+}
+
+function startSession() {
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('pauseBtn').style.display = '';
+  document.getElementById('resetBtn').style.display = '';
+  running = true; paused = false; lastPhaseIdx = -1;
+  sessionStart = performance.now(); totalPaused = 0;
+  glowTarget = 1; currentGlowColor = PHASES[0].glowA;
+  animateGlow();
+  const p = PHASES[0];
+  const ic = document.getElementById('innerCircle');
+  ic.style.background = p.bgA; ic.style.borderColor = p.borderColor;
+  ic.style.transform = 'scale('+p.scale+')';
+  document.getElementById('phaseLabel').textContent = p.name;
+  document.getElementById('phaseLabel').style.color = p.textColor;
+  document.getElementById('countLabel').style.color = p.textColor;
+  document.getElementById('phaseSub').textContent = p.sub;
+  document.getElementById('phaseSub').style.color = p.subColor;
+  setPills(0);
+  rafId = requestAnimationFrame(renderFrame);
+}
+
+function togglePause() {
+  const btn = document.getElementById('pauseBtn');
+  if (paused) {
+    totalPaused += performance.now() - pausedAt;
+    paused = false; btn.textContent = 'Pause';
+    glowTarget = 1;
+    rafId = requestAnimationFrame(renderFrame);
+  } else {
+    pausedAt = performance.now();
+    paused = true; btn.textContent = 'Resume';
+    cancelAnimationFrame(rafId);
+    glowTarget = 0.3;
+  }
+}
+
+function finishSession() {
+  running = false;
+  cancelAnimationFrame(rafId);
+  cancelAnimationFrame(glowAnimId);
+  glowCtx.clearRect(0,0,340,340);
+  const ic = document.getElementById('innerCircle');
+  ic.style.background = '#041810'; ic.style.borderColor = '#0a4a2e'; ic.style.transform = 'scale(1)';
+  document.getElementById('phaseLabel').textContent = 'Done';
+  document.getElementById('phaseLabel').style.color = '#5DCAA5';
+  document.getElementById('countLabel').textContent = '✓';
+  document.getElementById('countLabel').style.color = '#5DCAA5';
+  document.getElementById('phaseSub').textContent = 'well done';
+  document.getElementById('phaseSub').style.color = '#1D9E75';
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('elapsed').textContent = '10:00';
+  document.getElementById('doneMsg').style.display = 'block';
+  updateRing(1, 'url(#ringGradExhale)');
+  setPills(-1);
+}
+
+function resetSession() {
+  running = false; paused = false;
+  cancelAnimationFrame(rafId);
+  cancelAnimationFrame(glowAnimId);
+  glowCtx.clearRect(0,0,340,340);
+  glowAlpha = 0; glowTarget = 0; lastPhaseIdx = -1;
+  document.getElementById('startBtn').style.display = '';
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('resetBtn').style.display = 'none';
+  document.getElementById('pauseBtn').textContent = 'Pause';
+  const ic = document.getElementById('innerCircle');
+  ic.style.transform = 'scale(1)';
+  ic.style.background = '#0d1525';
+  ic.style.borderColor = 'rgba(120,160,255,0.12)';
+  document.getElementById('phaseLabel').textContent = 'Ready';
+  document.getElementById('phaseLabel').style.color = '';
+  document.getElementById('countLabel').textContent = '—';
+  document.getElementById('countLabel').style.color = '';
+  document.getElementById('phaseSub').textContent = 'press start';
+  document.getElementById('phaseSub').style.color = '';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('elapsed').textContent = '0:00';
+  document.getElementById('cycleCount').textContent = '0';
+  document.getElementById('doneMsg').style.display = 'none';
+  setPills(-1);
+  updateRing(0, 'url(#ringGradInhale)');
+  const bars = waveBar.children;
+  for (let b of bars) { b.style.height = '6px'; b.style.background = 'rgba(120,160,255,0.15)'; }
+}
+</script>
+</body>
+</html>
